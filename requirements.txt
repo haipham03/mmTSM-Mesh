@@ -1,0 +1,9 @@
+numpy
+scipy
+smplx
+lmdb
+msgpack
+pyyaml
+tqdm
+ninja
+setuptools

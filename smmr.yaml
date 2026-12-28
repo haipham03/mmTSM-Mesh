@@ -1,0 +1,67 @@
+paths:
+  gt_dir:           '/path/to/M4Human_data/gt'
+  unet3d_pred_lmdb: 'roi_unext3d_pred.lmdb'
+  m_3d_lmdb:        'm_3d.lmdb'
+  hpr_masks_lmdb:   '/path/to/M4Human_data/hpr_masks.lmdb' 
+  flow_gt_lmdb:           null   
+  teacher_clean_pts_lmdb: null   
+  smplx_model_path: 'models'
+  smplx_paths:
+    male:    'models/smplx/SMPLX_MALE.npz'
+    female:  'models/smplx/SMPLX_FEMALE.npz'
+    neutral: 'models/smplx/SMPLX_NEUTRAL.npz'
+
+dataset:
+  protocol: 'p1'
+  split:    's3'
+  motion_crop: [24, 32, 32]  
+  point_select:
+    mode: topk
+    topk: 512                
+
+model:
+  n_points: 512
+  T:        4
+  dim:      256             
+  out_dim:  1024
+  n_heads:  4
+  n_layers: 2
+  pn2_npoint1:  64
+  pn2_radius1:  0.2
+  pn2_nsample1: 16
+  pn2_npoint2:  16
+  pn2_radius2:  0.4
+  pn2_nsample2: 16
+  motion_unet:
+    base_ch: 12
+    crop:    [24, 32, 32]      
+    in_ch:   6                 
+  block_frame_to_motion: true 
+
+  # --- Scene-flow loss (motion branch) ---
+  flow_loss_weight: 500.0
+  flow_loss:
+    zeta:        0.03         
+    alpha_large: 0.75
+    alpha_small: 0.25
+
+  # --- Distillation (clean-surface teacher) ---
+  distill:          true
+  distill_weight:   10
+  teacher_voxelize: true
+
+train:
+  batch_size:     32
+  epochs:         25
+  lr:             2.0e-4
+  lr_decay_step:  5
+  lr_decay_gamma: 0.5
+  l2_lambda:      1.0e-3
+  num_workers:    16
+  checkpoint_dir: ./experiments/smmr
+  loss_weights:
+    betas:       0.3
+    pose_body:   15
+    root_orient: 1
+    trans:       10
+    gender:      0.5
